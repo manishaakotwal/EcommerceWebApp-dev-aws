@@ -1,0 +1,10 @@
+{
+  "Rules": [
+    {
+      "ID": "expire-unconfirmed-product-image-uploads",
+      "Status": "Enabled",
+      "Filter": { "Prefix": "product-uploads/" },
+      "Expiration": { "Days": 1 }
+    }
+  ]
+}
