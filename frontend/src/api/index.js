@@ -1,4 +1,7 @@
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8001").replace(/\/$/, "");
+const API_BASE_URL = (
+	import.meta.env.VITE_API_BASE_URL ??
+	(import.meta.env.PROD ? "" : "http://127.0.0.1:8001")
+).replace(/\/$/, "");
 export const MAX_PRODUCT_IMAGE_SIZE = 5 * 1024 * 1024;
 const PRODUCT_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/avif"]);
 
@@ -17,7 +20,7 @@ const normalizeProduct = (product) => ({
 	price: Number(product.price),
 	stock: product.stock,
 	detail: product.description || "A considered everyday essential for time outside.",
-	image: product.image_url ? new URL(product.image_url, API_BASE_URL).href : productImage(product),
+	image: product.image_url ? new URL(product.image_url, API_BASE_URL || window.location.origin).href : productImage(product),
 	fallbackImage: productImage(product),
 	hasStoredImage: Boolean(product.image_url),
 	imageAlt: product.name,

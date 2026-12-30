@@ -4,5 +4,10 @@ venv*/
 __pycache__/
 .pytest_cache/
 .git/
+.env*
+!.env.example
+.aws/
+certs/
+*.pem
 tests/
 frontend/

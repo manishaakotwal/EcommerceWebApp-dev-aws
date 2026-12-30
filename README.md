@@ -15,6 +15,10 @@ The Docker frontend uses Node.js and npm inside the container, so Node.js/npm do
 
 The API health check is at `/api/health`; interactive API documentation is at `/docs`.
 
+## Production deployment
+
+For the production-only Docker Compose stack using the existing AWS RDS database and S3 bucket, see [DEPLOYMENT.md](./DEPLOYMENT.md). The existing `compose.yaml` remains for local development.
+
 ## Accounts and administration
 
 Customers can register or sign in from the storefront. The API keeps the authenticated session in an HTTP-only `session_token` cookie; the frontend calls `/api/v1/auth/me` on startup to restore the session. Sign-out revokes the current server-side session.

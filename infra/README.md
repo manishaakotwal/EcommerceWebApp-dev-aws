@@ -34,20 +34,12 @@ python scripts/check_s3_cors.py
 
 The CORS check uses the local AWS credential chain and confirms the configured origin allows browser PUT uploads and GET image reads. S3 lifecycle removes abandoned pending uploads after one day; confirmed images are copied into `products/` and are not covered by that expiry rule.
 
-## Database And Deploy Order
+## Database And EC2 Deployment
 
-1. Create PostgreSQL RDS in private subnets; allow inbound `5432` only from the backend service security group. Enable backups and encryption.
-2. Create the private S3 bucket and attach the restricted policy to the backend runtime role.
-3. Set production secrets through Secrets Manager or the target platform's secret store. Set `FRONTEND_ORIGIN` to the exact browser origin and use HTTPS so secure session cookies work.
-4. Apply the CORS and lifecycle configuration above.
-5. Run the new Alembic migration once against RDS before deploying the new backend image. From the project root, use the repository's Alembic-safe invocation because the local `alembic/` directory shadows `python -m alembic`:
+The repository's `compose.production.yaml` uses the existing RDS instance and S3 bucket; it does not define a database container or create AWS resources. Follow [DEPLOYMENT.md](../DEPLOYMENT.md) for the EC2 setup, TLS, manual migration, and verification commands.
 
-```powershell
-python -c "import sys; sys.path.remove(''); from alembic.config import main; sys.path.insert(0, '.'); main()" upgrade head
-```
+Allow inbound RDS PostgreSQL `5432` only from the EC2 security group. Keep the RDS instance private, enable backups and encryption, and use the supplied endpoint/database. Set `DATABASE_URL` with `sslmode=verify-full` and the AWS RDS CA bundle. Production startup does not run Alembic migrations.
 
-6. Build and deploy the backend using the root `Dockerfile`. Build the frontend using `frontend/Dockerfile.production` with `VITE_API_BASE_URL=https://api.example.com`. Put TLS and DNS in front of both services, then verify `/api/health`, registration/admin product operations, upload confirmation, and browser upload from the production origin.
+Attach an EC2 instance profile with only `s3:PutObject`, `s3:GetObject`, and `s3:DeleteObject` on `arn:aws:s3:::ecommerce-product-img123/*`. Do not put AWS access keys in environment files. Keep the bucket private and enable S3 Block Public Access.
 
-7. Schedule `python scripts/cleanup_product_images.py` as a periodic backend task (for example, once daily). It removes expired upload-intent records and drains `product_image_cleanup`; failed S3 deletes stay queued for the next run. The S3 lifecycle rule separately expires abandoned objects under `product-uploads/`.
-
-The repository contains build and configuration artifacts, but no AWS account, RDS endpoint, deployment target, DNS name, or IAM role was provided; therefore, no cloud resources have been provisioned and no production deployment has been run. A target such as ECS/Fargate or App Runner and its network/domain details are still needed to generate or execute target-specific infrastructure.
+The production CORS template is `s3-cors.production.json`. Replace its example origin with the exact HTTPS storefront origin before applying it. The existing `s3-cors.json` retains localhost origins for local development; do not apply that broader configuration to production. Apply the lifecycle rule only if abandoned uploads should expire under `product-uploads/`.

@@ -18,11 +18,13 @@ env/
 .env
 .env.*
 !.env.example
+!.env.production.example
 
 # AWS credentials and private keys
 *.pem
 .aws/
 credentials
+certs/
 
 # Node dependencies
 node_modules/

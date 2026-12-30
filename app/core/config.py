@@ -1,10 +1,12 @@
 import re
+from typing import Literal
 
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
+    app_env: Literal["development", "production"] = "development"
     database_url: str
     aws_region: str = "ap-south-1"
     s3_bucket_name: str | None = None
